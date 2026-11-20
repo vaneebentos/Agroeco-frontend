@@ -435,6 +435,7 @@ export class SemillaFormComponent implements OnInit {
 
     const id = this.semillaId();
     const datosFormulario = this.formulario.getRawValue();
+    const categoria = datosFormulario.categoria === 'SEGUNDA' ? 'SEGUNDA' : 'PRIMERA';
     const datosEnvio = {
       ...datosFormulario,
       codigo: datosFormulario.codigo.trim().toUpperCase(),
