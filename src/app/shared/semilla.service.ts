@@ -18,12 +18,14 @@ export class SemillaService {
   obtenerSemillas(): Observable<Semilla[]> {
     return this.http.get<Semilla[]>(this.urlApi).pipe(
       map(semillas =>
-        semillas.map(s => ({
-          ...s,
-          temporadasDisponibles: s.temporadasDisponibles?.length
-            ? s.temporadasDisponibles
-            : TEMPORADAS_POR_DEFECTO
-        }))
+        semillas
+          .filter(s => !s.eliminado)
+          .map(s => ({
+            ...s,
+            temporadasDisponibles: s.temporadasDisponibles?.length
+              ? s.temporadasDisponibles
+              : TEMPORADAS_POR_DEFECTO
+          }))
       )
     );
   }

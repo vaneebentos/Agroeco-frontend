@@ -40,8 +40,8 @@
 
 .agro-alert-banner.alert-eliminada {
   background: #fee2e2;
-  border: 1px solid #fca5a5;
-  color: #7f1d1d;
+  border: 2px solid #dc2626;
+  color: #dc2626;
 }
 
 .alert-left {
@@ -303,13 +303,48 @@
 }
 
 .seed-variety-name {
-  margin: 0.2rem 0 0.55rem;
+  margin: 0.25rem 0 0.35rem;
   font-size: 1.6rem;
   font-weight: 800;
   color: #c91424; /* Destaque estilo LG */
   display: flex;
-  align-items: baseline;
-  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.badge-nuevo-lg {
+  display: inline-block;
+  background-color: #d91b23;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  transform: skewX(-12deg) translateY(-4px);
+  box-shadow: 0 2px 6px rgba(217, 27, 35, 0.28);
+}
+
+.badge-nuevo-tabla {
+  display: inline-block;
+  margin-left: 6px;
+  background-color: #d91b23;
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  transform: skewX(-10deg);
+}
+
+.seed-subtitle-lg {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.4;
 }
 
 .seed-db-id {
@@ -412,6 +447,7 @@
   display: grid;
   grid-template-columns: 1.35fr 1fr 1fr;
   gap: 1rem;
+  margin-top: 1.1rem;
 }
 
 .inner-box {
@@ -713,4 +749,113 @@
   display: flex;
   gap: 0.45rem;
   align-items: center;
+}
+
+/* MODAL DE CONFIRMACIÓN DE BAJA DE SEMILLA (BLOQUEANTE) */
+.modal-bloqueante-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: rgba(15, 23, 42, 0.55);
+}
+
+.modal-bloqueante-caja {
+  width: 100%;
+  max-width: 520px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+}
+
+.modal-bloqueante-caja.sacudir-alerta {
+  animation: sacudirModal 0.38s ease;
+  border-color: #d91b23;
+  box-shadow: 0 0 0 3px rgba(217, 27, 35, 0.22), 0 10px 25px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes sacudirModal {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.confirmacion-eliminar-semilla {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.confirmacion-pregunta {
+  margin: 0;
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.confirmacion-pregunta strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.aviso-obligatorio-opcion {
+  margin: 0;
+  padding: 9px 12px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.confirmacion-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-confirmar-baja,
+.btn-cancelar-baja {
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-confirmar-baja {
+  background-color: #d91b23;
+  border: 1px solid #d91b23;
+  color: #ffffff;
+}
+
+.btn-confirmar-baja:hover:not(:disabled) {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.btn-cancelar-baja {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+.btn-cancelar-baja:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.btn-confirmar-baja:disabled,
+.btn-cancelar-baja:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

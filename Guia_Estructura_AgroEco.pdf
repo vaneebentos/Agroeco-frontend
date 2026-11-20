@@ -1,0 +1,272 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 6102 >>
+stream
+0.08 0.33 0.18 rg
+0 824 595 18 re f
+0.08 0.33 0.18 rg
+BT /F2 16 Tf 42 795 Td (Guia Completa del Proyecto AgroEco \(Defensa y Estructura\)) Tj ET
+0.09 0.64 0.29 RG 2 w
+42 783 m 553 783 l S
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 42 767 Td (Esta guia explica de forma sencilla que hace cada carpeta y cada archivo del proyecto, como se conectan) Tj ET
+BT /F1 9.5 Tf 42 754 Td (los 3 modulos principales \(Semillas, Cotizacion y Clientes\) y como viajan los datos desde Angular hasta la) Tj ET
+BT /F1 9.5 Tf 42 741 Td (base de datos PostgreSQL.) Tj ET
+0.93 0.99 0.95 rg
+42 714 511 20 re f
+0.09 0.50 0.24 rg
+42 714 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 719 Td (1. Mapa General: Como funciona la aplicacion de punta a punta) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 42 699 Td (En Angular, cada pantalla se divide en 4 tipos de archivos que trabajan en equipo:) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 54 683 Td (1\) .html \(Vista / Plantilla\):) Tj /F1 9.5 Tf ( Lo que se ve en pantalla \(botones, tarjetas, formularios, tablas\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 54 667 Td (2\) .css \(Estilos\):) Tj /F1 9.5 Tf ( Los colores, tamanos, bordes y diseno visual de esa pantalla.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 54 651 Td (3\) .component.ts \(Logica\):) Tj /F1 9.5 Tf ( El 'cerebro' de la pantalla \(que pasa al hacer clic en un boton, como se) Tj ET
+BT /F1 9.5 Tf 54 638 Td (filtra una lista, que datos se muestran\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 54 622 Td (4\) .service.ts \(Servicio / Mensajero\):) Tj /F1 9.5 Tf ( El encargado de hablar por HTTP con el Backend) Tj ET
+BT /F1 9.5 Tf 54 609 Td (\(http://localhost:3000\) para pedir, guardar, editar o borrar datos en PostgreSQL.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 42 593 Td (Recorrido:) Tj /F1 9.5 Tf ( Flujo de datos: [1. Vista \(.html/.css\)] <-> [2. Componente \(.ts\)] <-> [3. Servicio) Tj ET
+BT /F1 9.5 Tf 42 580 Td (\(.service.ts\)] <-> [4. Backend API \(Puerto 3000\) + PostgreSQL]) Tj ET
+0.93 0.99 0.95 rg
+42 553 511 20 re f
+0.09 0.50 0.24 rg
+42 553 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 558 Td (2. Archivos Raiz de src/ y src/app/ \(El arranque de Angular\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 538 Td (- src/index.html:) Tj /F1 9.5 Tf ( Es la unica pagina HTML base del navegador. Carga las fuentes, los iconos \(Material) Tj ET
+BT /F1 9.5 Tf 52 525 Td (Symbols\) y contiene la etiqueta <app-root> donde Angular dibuja todo el sistema.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 509 Td (- src/main.ts:) Tj /F1 9.5 Tf ( Es el punto de encendido de Angular: inicia AppComponent cargando la configuracion de) Tj ET
+BT /F1 9.5 Tf 52 496 Td (appConfig.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 480 Td (- src/styles.css:) Tj /F1 9.5 Tf ( Estilos globales de toda la web \(colores verdes institucionales de AgroEco, modo) Tj ET
+BT /F1 9.5 Tf 52 467 Td (oscuro y accesibilidad de tamano de letra\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 451 Td (- src/app/app.config.ts:) Tj /F1 9.5 Tf ( Habilita las rutas de navegacion \(provideRouter\) y el cliente HTTP) Tj ET
+BT /F1 9.5 Tf 52 438 Td (\(provideHttpClient\) para conectarse al Backend en el puerto 3000.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 422 Td (- src/app/app.routes.ts:) Tj /F1 9.5 Tf ( El mapa de URLs del sistema. Define que componente se muestra segun la) Tj ET
+BT /F1 9.5 Tf 52 409 Td (direccion web:) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 66 393 Td (* '' \(localhost:4200\) -> Catalogo completo de semillas \(SemillaListComponent\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 66 377 Td (* 'semilla/:cultivo' \(/semilla/maiz, /semilla/soja, etc.\) -> Catalogo filtrado por cultivo) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 66 361 Td (* 'admin/panel' -> Panel de administracion CRUD de semillas) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 66 345 Td (* 'admin/panel/new' y 'admin/panel/:id/edit' -> Formulario para crear o editar semilla) Tj ET
+BT /F1 9.5 Tf 66 332 Td (\(SemillaFormComponent\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 66 316 Td (* 'clientes' -> Gestion de clientes \(ClienteListComponent\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 66 300 Td (* 'cotizacion' -> Carrito y formulario de cotizacion \(CotizacionComponent\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 284 Td (- src/app/app.component.ts y .html:) Tj /F1 9.5 Tf ( Es el marco principal de la pagina: muestra arriba la barra de) Tj ET
+BT /F1 9.5 Tf 52 271 Td (navegacion \(<app-navbar>\) y debajo <router-outlet>, donde cambia la pantalla segun la ruta.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 255 Td (- Archivos .spec.ts:) Tj /F1 9.5 Tf ( Son archivos de pruebas automaticas \(unit tests\) que Angular genera por defecto al) Tj ET
+BT /F1 9.5 Tf 52 242 Td (crear un componente.) Tj ET
+0.93 0.99 0.95 rg
+42 215 511 20 re f
+0.09 0.50 0.24 rg
+42 215 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 220 Td (3. Carpeta core/ \(Barra superior y Carrito global\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 200 Td (- core/components/navbar/ \(navbar.component.ts, .html, .css\):) Tj /F1 9.5 Tf ( Es la cabecera verde superior con el logo) Tj ET
+BT /F1 9.5 Tf 52 187 Td (de AgroEco. Tiene un detector inteligente \(esModoAdmin\):) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 64 171 Td (* En la vista del cliente \(/, /semilla/maiz, /cotizacion\): muestra accesibilidad \(T y tema) Tj ET
+BT /F1 9.5 Tf 64 158 Td (claro/oscuro\) y el boton rojo 'Pedir cotizacion' con el contador de semillas agregadas.) Tj ET
+0.12 0.16 0.22 rg
+BT /F1 9.5 Tf 64 142 Td (* En /admin/panel: oculta el boton de cotizacion y muestra '+ Nueva Semilla' \(va a /admin/panel/new\)) Tj ET
+BT /F1 9.5 Tf 64 129 Td (y 'Ver como Cliente' \(va a /\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 113 Td (- core/services/cotizacion.service.ts:) Tj /F1 9.5 Tf ( Funciona como el 'carrito de cotizacion' del productor. Usa) Tj ET
+BT /F1 9.5 Tf 52 100 Td (signals de Angular \(cartItems, totalHectareas, count\) y guarda los productos en localStorage. Su metodo) Tj ET
+BT /F1 9.5 Tf 52 87 Td (enviarCotizacion\(\) envia un POST http://localhost:3000/cotizacion al Backend.) Tj ET
+0.45 0.45 0.45 rg BT /F1 8.5 Tf 262 24 Td (Guia AgroEco - Pagina 1 de 3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 6361 >>
+stream
+0.08 0.33 0.18 rg
+0 824 595 18 re f
+0.93 0.99 0.95 rg
+42 784 511 20 re f
+0.09 0.50 0.24 rg
+42 784 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 789 Td (4. Modulo 1: Semillas \(semilla-list/ y semilla-form/\)) Tj ET
+0.09 0.40 0.20 rg
+BT /F2 10.5 Tf 42 766 Td (A\) Carpeta semilla-list/ \(Catalogo de Semillas y Panel Admin\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 751 Td (- Carga desde Base de Datos:) Tj /F1 9.5 Tf ( Al abrir la pagina \(ngOnInit\), llama a SemillaService.getSemillas\(\) \(GET) Tj ET
+BT /F1 9.5 Tf 52 738 Td (http://localhost:3000/semillas\) para traer las semillas desde PostgreSQL.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 722 Td (- Filtro por cultivo y URL:) Tj /F1 9.5 Tf ( Lee si la URL es /semilla/maiz, /semilla/girasol, /semilla/trigo o) Tj ET
+BT /F1 9.5 Tf 52 709 Td (/semilla/soja y filtra las tarjetas automaticamente. Al hacer clic en una tarjeta de cultivo, navega a) Tj ET
+BT /F1 9.5 Tf 52 696 Td (/semilla/<cultivo>.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 680 Td (- Vista Cliente vs. Vista Admin \(esRutaAdminPanel\):) Tj /F1 9.5 Tf ( En localhost:4200 \(Cliente\) cada tarjeta muestra) Tj ET
+BT /F1 9.5 Tf 52 667 Td ('Sumar a Cotizacion' y 'Ver Ficha Tecnica'. En localhost:4200/admin/panel \(Administrador\) oculta el) Tj ET
+BT /F1 9.5 Tf 52 654 Td (boton de cotizar y muestra los botones Editar \(lapiz -> /admin/panel/:id/edit\) y Eliminar \(tacho ->) Tj ET
+BT /F1 9.5 Tf 52 641 Td (confirma y llama a DELETE http://localhost:3000/semillas/:id\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 625 Td (- Cartel de notificacion:) Tj /F1 9.5 Tf ( Al crear, editar o eliminar una semilla, muestra un cartel flotante) Tj ET
+BT /F1 9.5 Tf 52 612 Td (confirmando que el cambio se guardo en PostgreSQL.) Tj ET
+0.09 0.40 0.20 rg
+BT /F2 10.5 Tf 42 593 Td (B\) Carpeta semilla-form/ \(Formulario de Crear y Editar Semilla\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 578 Td (- Tecnologia:) Tj /F1 9.5 Tf ( Usa Formularios Reactivos \(ReactiveFormsModule, FormGroup y FormArray\) con validaciones de) Tj ET
+BT /F1 9.5 Tf 52 565 Td (campos.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 549 Td (- Modo Crear y Editar:) Tj /F1 9.5 Tf ( Detecta automaticamente si esta en modo Crear \(/admin/panel/new\) o Editar) Tj ET
+BT /F1 9.5 Tf 52 536 Td (\(/admin/panel/:id/edit\). En modo edicion consulta getSemillaById\(\) y rellena todos los campos de la) Tj ET
+BT /F1 9.5 Tf 52 523 Td (semilla.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 507 Td (- Secciones editables:) Tj /F1 9.5 Tf ( 1\) Datos generales \(nombre, codigo, empresa, cultivo, tipo, tecnologia, precio,) Tj ET
+BT /F1 9.5 Tf 52 494 Td (descripcion\). 2\) Caracteristicas agronomicas \(cruzamiento, ciclo, madurez relativa, dias a floracion,) Tj ET
+BT /F1 9.5 Tf 52 481 Td (color de grano, altura de planta, numero de hileras\). 3\) Comportamiento sanitario \(FormArray dinamico) Tj ET
+BT /F1 9.5 Tf 52 468 Td (con tolerancia de 1 a 5 estrellas por enfermedad\).) Tj ET
+0.93 0.99 0.95 rg
+42 441 511 20 re f
+0.09 0.50 0.24 rg
+42 441 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 446 Td (5. Modulo 2: Cotizacion \(features/cotizacion/\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 426 Td (- Lista de productos a cotizar:) Tj /F1 9.5 Tf ( Muestra las semillas sumadas al pedido, permitiendo cambiar la cantidad) Tj ET
+BT /F1 9.5 Tf 52 413 Td (de hectareas y la temporada \(2025/26 Temprana o 2025/26 Tardia\), o quitar semillas.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 397 Td (- Formulario del productor:) Tj /F1 9.5 Tf ( Permite completar Nombre y Apellido, Establecimiento, Localidad/Zona,) Tj ET
+BT /F1 9.5 Tf 52 384 Td (Telefono, Correo electronico y Comentarios, generando una vista previa en tiempo real \(previewMessage\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 368 Td (- Envio al Backend:) Tj /F1 9.5 Tf ( Al presionar 'Enviar Solicitud' \(enviarSolicitud\(\)\), llama a) Tj ET
+BT /F1 9.5 Tf 52 355 Td (CotizacionService.enviarCotizacion\(\), que hace un POST http://localhost:3000/cotizacion. El Backend) Tj ET
+BT /F1 9.5 Tf 52 342 Td (guarda la cotizacion en PostgreSQL y envia el correo electronico de confirmacion.) Tj ET
+0.93 0.99 0.95 rg
+42 315 511 20 re f
+0.09 0.50 0.24 rg
+42 315 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 320 Td (6. Modulo 3: Clientes \(cliente-list/\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 300 Td (- Listar y buscar \(cargarClientes y clientesFiltrados\):) Tj /F1 9.5 Tf ( Obtiene todos los clientes con GET) Tj ET
+BT /F1 9.5 Tf 52 287 Td (http://localhost:3000/clientes y permite filtrarlos en tiempo real por ID, nombre o email usando) Tj ET
+BT /F1 9.5 Tf 52 274 Td ([\(ngModel\)]='busqueda'.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 258 Td (- Crear cliente \(crearCliente\):) Tj /F1 9.5 Tf ( Registra nombre, email y telefono mediante POST) Tj ET
+BT /F1 9.5 Tf 52 245 Td (http://localhost:3000/clientes, verificando si el correo ya existe.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 229 Td (- Editar y eliminar \(guardarEdicion y eliminarCliente\):) Tj /F1 9.5 Tf ( Permite editar en linea los datos de un cliente) Tj ET
+BT /F1 9.5 Tf 52 216 Td (\(PUT /clientes/id/:id\) o eliminarlo con confirmacion \(DELETE /clientes/id/:id\).) Tj ET
+0.93 0.99 0.95 rg
+42 189 511 20 re f
+0.09 0.50 0.24 rg
+42 189 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 194 Td (7. Carpeta shared/ \(Modelos de Datos y Servicios Compartidos\)) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 174 Td (- shared/models/semilla.model.ts:) Tj /F1 9.5 Tf ( Define las interfaces Semilla y SanidadItem con todos los campos) Tj ET
+BT /F1 9.5 Tf 52 161 Td (tecnicos, agronomicos y sanitarios.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 145 Td (- shared/models/cotizacion.model.ts:) Tj /F1 9.5 Tf ( Define las interfaces CartItem, ProducerFormData y) Tj ET
+BT /F1 9.5 Tf 52 132 Td (CotizacionPayload.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 116 Td (- shared/cliente.ts:) Tj /F1 9.5 Tf ( Define la interfaz Cliente \(id, nombre, email, telefono, fecha_creacion,) Tj ET
+BT /F1 9.5 Tf 52 103 Td (fecha_actualizacion\).) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 87 Td (- shared/semilla.service.ts:) Tj /F1 9.5 Tf ( Servicio HTTP de Semillas \(http://localhost:3000/semillas\) con las 5) Tj ET
+BT /F1 9.5 Tf 52 74 Td (funciones CRUD: getSemillas, getSemillaById, createSemilla, updateSemilla y deleteSemilla.) Tj ET
+0.45 0.45 0.45 rg BT /F1 8.5 Tf 262 24 Td (Guia AgroEco - Pagina 2 de 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 2992 >>
+stream
+0.08 0.33 0.18 rg
+0 824 595 18 re f
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 795 Td (- shared/cliente.service.ts:) Tj /F1 9.5 Tf ( Servicio HTTP de Clientes \(http://localhost:3000/clientes\) con) Tj ET
+BT /F1 9.5 Tf 52 782 Td (getAllClientes, findClienteById, findClienteByEmail, crearCliente, updateCliente y deleteClienteById.) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 766 Td (- shared/semilla.ts, cotizacion.ts y cotizacion.service.ts:) Tj /F1 9.5 Tf ( Archivos puente \(export * from ...\) para) Tj ET
+BT /F1 9.5 Tf 52 753 Td (compatibilidad de imports entre todas las ramas del equipo.) Tj ET
+0.93 0.99 0.95 rg
+42 726 511 20 re f
+0.09 0.50 0.24 rg
+42 726 4 20 re f
+0.08 0.33 0.18 rg
+BT /F2 12 Tf 52 731 Td (8. Respuestas Rapidas para Preguntas en la Defensa Oral) Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 711 Td (1\) Como se conectan el Frontend y el Backend?) Tj /F1 9.5 Tf ( "El Frontend esta hecho en Angular \(puerto 4200\) y se) Tj ET
+BT /F1 9.5 Tf 52 698 Td (comunica mediante servicios HttpClient con nuestra API REST en Node/Express con TypeScript \(puerto) Tj ET
+BT /F1 9.5 Tf 52 685 Td (3000\), la cual guarda todo en una base de datos relacional PostgreSQL.") Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 669 Td (2\) Como funciona el modulo de Semillas?) Tj /F1 9.5 Tf ( "Tiene dos vistas sobre el mismo catalogo conectadas a) Tj ET
+BT /F1 9.5 Tf 52 656 Td (PostgreSQL: la vista publica del cliente \(/ y /semilla/:cultivo\), donde el productor filtra por cultivo,) Tj ET
+BT /F1 9.5 Tf 52 643 Td (consulta la ficha tecnica agronomica/sanitaria y suma semillas a su cotizacion; y la vista de) Tj ET
+BT /F1 9.5 Tf 52 630 Td (administracion \(/admin/panel\), donde el administrador crea semillas nuevas, edita sus caracteristicas) Tj ET
+BT /F1 9.5 Tf 52 617 Td (agronomicas y sanitarias o las elimina directamente en la base de datos.") Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 601 Td (3\) Como funciona el modulo de Cotizacion?) Tj /F1 9.5 Tf ( "Cuando el cliente hace clic en Sumar a Cotizacion en una) Tj ET
+BT /F1 9.5 Tf 52 588 Td (semilla, el servicio CotizacionService la agrega a un carrito reactivo \(con Signals y localStorage\). En) Tj ET
+BT /F1 9.5 Tf 52 575 Td (la ruta /cotizacion, el productor define las hectareas, la temporada, completa sus datos y envia el) Tj ET
+BT /F1 9.5 Tf 52 562 Td (pedido a POST /cotizacion, que registra la cotizacion en PostgreSQL y envia el aviso por correo.") Tj ET
+0.12 0.16 0.22 rg
+BT /F2 9.5 Tf 52 546 Td (4\) Como funciona el modulo de Clientes?) Tj /F1 9.5 Tf ( "En la ruta /clientes, el componente ClienteListComponent) Tj ET
+BT /F1 9.5 Tf 52 533 Td (consume ClienteService \(http://localhost:3000/clientes\) para listar los clientes registrados, filtrarlos) Tj ET
+BT /F1 9.5 Tf 52 520 Td (con un buscador en tiempo real, dar de alta nuevos clientes validando que el email no se repita, editar) Tj ET
+BT /F1 9.5 Tf 52 507 Td (sus datos o eliminarlos.") Tj ET
+0.45 0.45 0.45 rg BT /F1 8.5 Tf 262 24 Td (Guia AgroEco - Pagina 3 de 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000006487 00000 n 
+0000006623 00000 n 
+0000013036 00000 n 
+0000013172 00000 n 
+0000016216 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+16353
+%%EOF

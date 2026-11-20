@@ -13,6 +13,7 @@ import { SemillaService } from '../shared/semilla.service';
 import { CotizacionService } from '../core/services/cotizacion.service';
 
 export interface FichaSemillaExtendida extends Semilla {
+  esNueva: boolean;
   empresaElaboradora: string;
   origenLicencia: string;
   cultivoNombre: string;
@@ -69,6 +70,10 @@ export class SemillaListComponent implements OnInit {
   readonly mensajeError = signal('');
   readonly cultivoFiltro = signal<string>('TODOS');
   readonly idsEliminando = signal<Set<string>>(new Set());
+  readonly modalEliminarAbierto = signal(false);
+  readonly semillaAEliminar = signal<FichaSemillaExtendida | null>(null);
+  readonly avisoElegirOpcion = signal(false);
+  readonly animarSacudidaModal = signal(false);
 
   // Separación Vista Cliente (/ o /semilla/:cultivo) vs Vista Admin (/admin/panel y /admin/panel/catalogo)
   readonly esModoAdmin = signal(false);
@@ -273,13 +278,35 @@ export class SemillaListComponent implements OnInit {
     const idTexto = String(semilla.id);
     if (this.idsEliminando().has(idTexto)) return;
 
-    const confirmado = window.confirm(
-      `¿Seguro que querés eliminar la semilla "${semilla.nombre}"?`
-    );
-    if (!confirmado) {
-      return;
-    }
+    this.avisoElegirOpcion.set(false);
+    this.animarSacudidaModal.set(false);
+    this.semillaAEliminar.set(semilla);
+    this.modalEliminarAbierto.set(true);
+  }
 
+  alTocarFueraDelModal(): void {
+    this.avisoElegirOpcion.set(true);
+    this.animarSacudidaModal.set(false);
+    setTimeout(() => {
+      this.animarSacudidaModal.set(true);
+    }, 10);
+  }
+
+  cerrarModalEliminar(): void {
+    this.modalEliminarAbierto.set(false);
+    this.semillaAEliminar.set(null);
+    this.avisoElegirOpcion.set(false);
+    this.animarSacudidaModal.set(false);
+  }
+
+  confirmarEliminacionSemilla(): void {
+    const semilla = this.semillaAEliminar();
+    if (!semilla) return;
+
+    const idTexto = String(semilla.id);
+    if (this.idsEliminando().has(idTexto)) return;
+
+    const codigoSemilla = semilla.codigo || `AGRO-${semilla.id}`;
     this.idsEliminando.update(ids => new Set(ids).add(idTexto));
 
     this.semillaService
@@ -298,16 +325,25 @@ export class SemillaListComponent implements OnInit {
           this.listaSemillas.update(semillas =>
             semillas.filter(item => String(item.id) !== idTexto)
           );
+          this.tablaCatalogoBD.update(semillas =>
+            semillas.map(item =>
+              String(item.id) === idTexto
+                ? { ...item, eliminado: true, activo: false }
+                : item
+            )
+          );
+          this.cerrarModalEliminar();
           this.cargarCatalogoTablaBD();
           this.mostrarAlerta(
-            `¡La semilla "${semilla.nombre}" fue eliminada correctamente!`,
+            `Semilla (${codigoSemilla}) eliminada`,
             'eliminada'
           );
         },
         error: (err) => {
           console.error('Error al eliminar semilla:', err);
+          this.cerrarModalEliminar();
           this.mostrarAlerta(
-            `No se pudo eliminar la semilla "${semilla.nombre}". Intentá nuevamente.`,
+            `No se pudo eliminar la semilla (${codigoSemilla}). Intentá nuevamente.`,
             'eliminada'
           );
         }
@@ -334,7 +370,31 @@ export class SemillaListComponent implements OnInit {
     }
   }
 
+  private esSemillaNueva(s: Semilla): boolean {
+    if (s.nuevo) return true;
+    const idNum = Number(s.id);
+    if (!isNaN(idNum) && idNum > 8) return true;
+
+    if (typeof window !== 'undefined') {
+      try {
+        const guardadas: string[] = JSON.parse(
+          window.localStorage.getItem('agroeco_semillas_nuevas') || '[]'
+        );
+        if (
+          guardadas.includes(String(s.id)) ||
+          (s.codigo && guardadas.includes(s.codigo.trim().toUpperCase()))
+        ) {
+          return true;
+        }
+      } catch {
+        // Ignorar error de localStorage
+      }
+    }
+    return false;
+  }
+
   private enriquecerFicha(s: Semilla): FichaSemillaExtendida {
+    const esNueva = this.esSemillaNueva(s);
     const nombreMayusculas = (s.nombre || '').toUpperCase();
     const mapaCultivo: Record<number, string> = {
       1: 'Soja',
@@ -373,6 +433,7 @@ export class SemillaListComponent implements OnInit {
       const zonas = ['Centro-Norte Santa Fe', 'Córdoba', 'Entre Ríos', 'Oeste de Buenos Aires', 'La Pampa'];
       return {
         ...s,
+        esNueva,
         cultivo: cultivoNombre,
         cultivoNombre,
         temporadasDisponibles,
@@ -402,6 +463,7 @@ export class SemillaListComponent implements OnInit {
       const zonas = ['Sur y Centro de Santa Fe', 'Sudeste y Oeste de Bs. As.', 'Entre Ríos', 'Sudeste de Córdoba'];
       return {
         ...s,
+        esNueva,
         cultivo: cultivoNombre,
         cultivoNombre,
         temporadasDisponibles,
@@ -432,6 +494,7 @@ export class SemillaListComponent implements OnInit {
       const zonas = ['Zona Núcleo', 'Centro-Sur de Santa Fe', 'Norte de Buenos Aires', 'Marcos Juárez (Córdoba)'];
       return {
         ...s,
+        esNueva,
         cultivo: cultivoNombre,
         cultivoNombre,
         temporadasDisponibles,
@@ -461,6 +524,7 @@ export class SemillaListComponent implements OnInit {
     const zonas = ['Zona Núcleo', 'Centro y Sur de Santa Fe', 'Córdoba', 'Entre Ríos', 'Buenos Aires', 'La Pampa'];
     return {
       ...s,
+      esNueva,
       cultivo: 'Maíz',
       cultivoNombre: 'Maíz',
       temporadasDisponibles,

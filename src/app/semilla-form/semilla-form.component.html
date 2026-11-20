@@ -28,22 +28,16 @@
             <mat-form-field appearance="outline">
               <mat-label>Código de Semilla</mat-label>
               <input matInput formControlName="codigo" placeholder="Ej: LG-30646" />
-              @if (
-                formulario.controls.codigo.hasError('required') || formulario.controls.codigo.hasError('pattern')
-              ) {
-                <mat-error>El código es obligatorio</mat-error>
+              @if (obtenerError('codigo'); as error) {
+                <mat-error>{{ error }}</mat-error>
               }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Nombre Comercial / Variedad</mat-label>
               <input matInput formControlName="nombre" placeholder="Ej: LG 30646" />
-              @if (
-                formulario.controls.nombre.hasError('required') || formulario.controls.nombre.hasError('pattern')
-              ) {
-                <mat-error>El nombre es obligatorio</mat-error>
-              } @else if (formulario.controls.nombre.hasError('maxlength')) {
-                <mat-error>El máximo es de 255 caracteres</mat-error>
+              @if (obtenerError('nombre'); as error) {
+                <mat-error>{{ error }}</mat-error>
               }
             </mat-form-field>
 
@@ -54,11 +48,17 @@
                   <mat-option [value]="c.id">{{ c.nombre }}</mat-option>
                 }
               </mat-select>
+              @if (obtenerError('cultivo_id'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Tecnologías disponibles</mat-label>
               <input matInput formControlName="tecnologia" placeholder="Ej: VIP3, VT3PRO, Clearfield CL" />
+              @if (obtenerError('tecnologia'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -67,6 +67,9 @@
                 <mat-option value="HIBRIDA">Híbrida (HIBRIDA)</mat-option>
                 <mat-option value="COMUN">Variedad / Común (COMUN)</mat-option>
               </mat-select>
+              @if (obtenerError('tipo'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -75,41 +78,37 @@
                 <mat-option value="PRIMERA">Primera Multiplicación (PRIMERA)</mat-option>
                 <mat-option value="SEGUNDA">Segunda Multiplicación (SEGUNDA)</mat-option>
               </mat-select>
+              @if (obtenerError('categoria'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Stock Disponible (bolsas)</mat-label>
-              <input matInput type="number" formControlName="stock" />
-              @if (formulario.controls.stock.invalid) {
-                <mat-error>El stock no puede ser negativo</mat-error>
+              <input matInput type="number" min="1" step="1" formControlName="stock" placeholder="Ej: 50" />
+              @if (obtenerError('stock'); as error) {
+                <mat-error>{{ error }}</mat-error>
               }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Rendimiento Estimado (t/ha)</mat-label>
-              <input matInput type="number" step="0.1" formControlName="rendimiento_estimado" />
-              @if (formulario.controls.rendimiento_estimado.invalid) {
-                <mat-error>Ingresá un rendimiento válido</mat-error>
+              <input matInput type="number" step="0.1" formControlName="rendimiento_estimado" placeholder="Ej: 12.5" />
+              @if (obtenerError('rendimiento_estimado'); as error) {
+                <mat-error>{{ error }}</mat-error>
               }
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="wide-field">
-              <mat-label>Descripción Principal (Subtítulo de la ficha)</mat-label>
+              <mat-label>Breve descripción (frase corta debajo del nombre)</mat-label>
               <input
                 matInput
                 formControlName="descripcion"
-                placeholder="Ej: Estabilidad y potencial en todos los ambientes"
+                placeholder="Ej: Alto potencial de rendimiento y tolerante a enfermedades"
               />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="wide-field">
-              <mat-label>Observaciones / Resumen Adicional</mat-label>
-              <textarea
-                matInput
-                rows="2"
-                formControlName="caracteristicas"
-                placeholder="Ej: Altísima estabilidad de rendimiento y excelente perfil sanitario."
-              ></textarea>
+              @if (obtenerError('descripcion'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -119,6 +118,9 @@
             <mat-form-field appearance="outline">
               <mat-label>Cruzamiento</mat-label>
               <input matInput formControlName="cruzamiento" placeholder="Ej: Simple" />
+              @if (obtenerError('cruzamiento'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -128,31 +130,49 @@
                   <mat-option [value]="c.valor">{{ c.etiqueta }}</mat-option>
                 }
               </mat-select>
+              @if (obtenerError('ciclo'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Madurez relativa</mat-label>
-              <input matInput formControlName="madurez_relativa" placeholder="Ej: 120" />
+              <input matInput formControlName="madurez_relativa" placeholder="Ej: 120 o GM 4.6" />
+              @if (obtenerError('madurez_relativa'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Días a floración</mat-label>
               <input matInput formControlName="dias_floracion" placeholder="Ej: 73" />
+              @if (obtenerError('dias_floracion'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Tipo y color de grano</mat-label>
               <input matInput formControlName="color_grano" placeholder="Ej: Semidentado amarillo" />
+              @if (obtenerError('color_grano'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Altura de planta (m)</mat-label>
               <input matInput formControlName="altura_planta" placeholder="Ej: 2,11" />
+              @if (obtenerError('altura_planta'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Número de hileras</mat-label>
-              <input matInput formControlName="numero_hileras" placeholder="Ej: 18" />
+              <input matInput formControlName="numero_hileras" placeholder="Ej: 18 o -" />
+              @if (obtenerError('numero_hileras'); as error) {
+                <mat-error>{{ error }}</mat-error>
+              }
             </mat-form-field>
           </div>
 
@@ -174,6 +194,9 @@
                     formControlName="nombre"
                     placeholder="Ej: Tolerancia Roya, Tolerancia a Mal de Río IV"
                   />
+                  @if (obtenerErrorSanidad($index, 'nombre'); as error) {
+                    <mat-error>{{ error }}</mat-error>
+                  }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline" class="sanidad-score-field">

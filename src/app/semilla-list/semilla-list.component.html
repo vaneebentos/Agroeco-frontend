@@ -84,7 +84,10 @@
           <tr *ngFor="let item of tablaCatalogoBD()" [class.row-eliminada]="item.eliminado">
             <td><strong>#{{ item.id }}</strong></td>
             <td><code>{{ item.codigo || ('AGRO-' + item.id) }}</code></td>
-            <td><strong>{{ item.nombre }}</strong></td>
+            <td>
+              <strong>{{ item.nombre }}</strong>
+              <span *ngIf="item.esNueva" class="badge-nuevo-tabla">NUEVO</span>
+            </td>
             <td>{{ item.cultivoNombre }}</td>
             <td>{{ item.tipo || 'HIBRIDA' }} · {{ item.cicloFicha }}</td>
             <td>{{ item.stock ?? 0 }} bolsas</td>
@@ -176,33 +179,30 @@
 
     <article class="seed-product-card" *ngFor="let semilla of semillasFiltradas()">
 
-      <!-- A. Cabecera del Producto + Empresa Elaboradora + Tecnología -->
+      <!-- A. Cabecera limpia del Producto + Cartel NUEVO + Subtítulo corto -->
       <header class="seed-card-top">
         <div class="seed-title-block">
           <div class="seed-badges-line">
             <span class="crop-tag">{{ semilla.cultivoNombre }}</span>
-            <span class="tech-tag">Tecnologías disponibles {{ semilla.insigniaTecnologia }}</span>
+            <span class="tech-tag">{{ semilla.insigniaTecnologia }}</span>
             <span class="cycle-tag" [ngClass]="(semilla.ciclo || 'medio').toLowerCase()">
               Ciclo {{ semilla.cicloFicha }}
             </span>
-            <span class="status-pill" [class.active]="semilla.activo">
-              ● {{ semilla.activo ? 'Disponible' : 'Sin stock' }}
+            <span class="status-pill" [class.active]="semilla.activo && (semilla.stock ?? 0) > 0">
+              ● {{ (semilla.activo && (semilla.stock ?? 0) > 0) ? 'Disponible' : 'Sin stock' }}
               <ng-container *ngIf="semilla.stock !== undefined"> ({{ semilla.stock }} bolsas)</ng-container>
             </span>
           </div>
 
           <h2 class="seed-variety-name">
-            {{ semilla.nombre }}
-            <small class="seed-db-id">{{ semilla.codigo || ('Código #' + semilla.id) }}</small>
+            <span>{{ semilla.nombre }}</span>
+            <span *ngIf="semilla.esNueva" class="badge-nuevo-lg">NUEVO</span>
+            <small class="seed-db-id">{{ semilla.codigo || ('AGRO-' + semilla.id) }}</small>
           </h2>
 
-          <div class="elaborador-box">
-            <span class="material-symbols-outlined notranslate" translate="no">domain_verification</span>
-            <div>
-              <strong>Elaborado por:</strong> {{ semilla.empresaElaboradora }}
-              <span class="elaborador-sub">{{ semilla.origenLicencia }}</span>
-            </div>
-          </div>
+          <p class="seed-subtitle-lg">
+            {{ semilla.descripcion || 'Alto potencial de rendimiento y excelente estabilidad.' }}
+          </p>
         </div>
 
         <div class="seed-top-actions">
@@ -233,15 +233,6 @@
           </ng-container>
         </div>
       </header>
-
-      <!-- Resumen descriptivo -->
-      <p class="seed-summary-text">
-        <ng-container *ngIf="semilla.descripcion">{{ semilla.descripcion }} </ng-container>
-        <ng-container *ngIf="semilla.caracteristicas">{{ semilla.caracteristicas }}</ng-container>
-        <ng-container *ngIf="!semilla.descripcion && !semilla.caracteristicas">
-          Estabilidad y potencial en todos los ambientes.
-        </ng-container>
-      </p>
 
       <!-- B. Las 3 sub-tarjetas internas ordenadas -->
       <div class="seed-inner-cards">
@@ -326,4 +317,48 @@
     </article>
 
   </section>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA ELIMINAR SEMILLA (NO SE CIERRA AL TOCAR AFUERA) -->
+  @if (modalEliminarAbierto() && semillaAEliminar(); as semillaSeleccionada) {
+    <div class="modal-bloqueante-overlay" (click)="alTocarFueraDelModal()">
+      <div
+        class="modal-bloqueante-caja"
+        [class.sacudir-alerta]="animarSacudidaModal()"
+        (click)="$event.stopPropagation()">
+
+        <div class="confirmacion-eliminar-semilla">
+          <p class="confirmacion-pregunta">
+            ¿Estás seguro de que deseas eliminar la semilla
+            <strong>{{ semillaSeleccionada.nombre }}</strong>
+            ({{ semillaSeleccionada.codigo || ('AGRO-' + semillaSeleccionada.id) }})?
+          </p>
+
+          @if (avisoElegirOpcion()) {
+            <p class="aviso-obligatorio-opcion" role="alert">
+              Por favor, seleccioná <strong>Confirmar</strong> o <strong>Cancelar</strong> para continuar.
+            </p>
+          }
+
+          <div class="confirmacion-acciones">
+            <button
+              type="button"
+              class="btn-confirmar-baja"
+              [disabled]="idsEliminando().has('' + semillaSeleccionada.id)"
+              (click)="confirmarEliminacionSemilla()">
+              {{ idsEliminando().has('' + semillaSeleccionada.id) ? 'Eliminando…' : 'Confirmar' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-cancelar-baja"
+              [disabled]="idsEliminando().has('' + semillaSeleccionada.id)"
+              (click)="cerrarModalEliminar()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
 </main>
