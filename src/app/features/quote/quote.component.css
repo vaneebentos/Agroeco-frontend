@@ -295,3 +295,64 @@
   font-weight: 500;
   margin-top: 0.15rem;
 }
+
+/* CUIT Verification Status Banners */
+.cuit-status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  margin-top: 0.35rem;
+}
+
+.cuit-status-banner .material-symbols-outlined {
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cuit-status-banner strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.86rem;
+}
+
+.cuit-status-banner p {
+  margin: 0;
+  font-size: 0.81rem;
+}
+
+.cuit-status-banner.idle-hint {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  align-items: center;
+}
+
+.cuit-status-banner.checking {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  align-items: center;
+}
+
+.cuit-status-banner.existing-active {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.cuit-status-banner.existing-inactive {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.cuit-status-banner.new-customer {
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}

@@ -7,6 +7,7 @@ import { CustomerListComponent } from './features/customer/components/customer-l
 import { CustomerFormComponent } from './features/customer/components/customer-form/customer-form.component';
 
 import { QuoteComponent } from './features/quote/quote.component';
+import { QuoteListComponent } from './quote-list/quote-list.component';
 
 export const routes: Routes = [
   // Public seed view
@@ -24,7 +25,10 @@ export const routes: Routes = [
   { path: 'admin/panel/clientes', component: CustomerListComponent },
   { path: 'admin/panel/clientes/form', component: CustomerFormComponent },
 
-  // Quote
+  // Quotes administration
+  { path: 'admin/panel/cotizaciones', component: QuoteListComponent },
+
+  // Public Quote Request
   { path: 'cotizacion', component: QuoteComponent },
 
   { path: '**', redirectTo: '/semillas' },

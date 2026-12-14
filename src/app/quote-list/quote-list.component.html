@@ -1,1 +1,179 @@
-<p>cotizacion-list works!</p>
+<main class="quotes-admin-page notranslate" translate="no">
+  <!-- Top Admin Toolbar (matches /admin/panel style) -->
+  <section class="admin-hero-card">
+    <div class="hero-left">
+      <span class="admin-pill">PANEL DE ADMINISTRACIÓN</span>
+      <h1>Solicitudes de cotización</h1>
+      <p>Registro histórico de pedidos por hectárea enviados por productores y asociados al padrón de clientes.</p>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-chip">
+        <span class="stat-number">{{ totalQuotes() }}</span>
+        <span class="stat-label">Solicitudes</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-number">{{ uniqueCustomersCount() }}</span>
+        <span class="stat-label">Clientes</span>
+      </div>
+      <div class="stat-chip highlight">
+        <span class="stat-number">{{ totalRequestedHectares() }} ha</span>
+        <span class="stat-label">Superficie total</span>
+      </div>
+    </div>
+  </section>
+
+  @if (serverError()) {
+    <div class="error-banner">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ serverError() }}</span>
+    </div>
+  }
+
+  <!-- Main Card Container -->
+  <section class="quotes-card">
+    <div class="card-toolbar">
+      <div class="toolbar-title">
+        <h2>Listado de solicitudes recibidas</h2>
+        <span>
+          Mostrando <strong>{{ filteredQuotes().length }}</strong> de <strong>{{ totalQuotes() }}</strong> cotizaciones registradas
+        </span>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="search-box">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input
+            type="text"
+            placeholder="Buscar por cliente, CUIT, correo o semilla..."
+            [value]="searchTerm()"
+            (input)="onSearchInput($any($event.target).value)"
+          />
+        </div>
+
+        <button type="button" class="btn-refresh" (click)="loadQuotes()" [disabled]="loading()">
+          <span class="material-symbols-outlined">refresh</span>
+          <span>{{ loading() ? 'Actualizando...' : 'Actualizar' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="agro-quotes-table">
+        <thead>
+          <tr>
+            <th>Solicitud</th>
+            <th>Fecha</th>
+            <th>Productor / Cliente</th>
+            <th>CUIT</th>
+            <th>Semillas solicitadas</th>
+            <th>Total</th>
+            <th>Establecimiento y observaciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="7" class="empty-row">
+                Cargando solicitudes de cotización...
+              </td>
+            </tr>
+          } @else if (filteredQuotes().length === 0) {
+            <tr>
+              <td colspan="7" class="empty-row">
+                No se encontraron solicitudes de cotización con ese criterio.
+              </td>
+            </tr>
+          } @else {
+            @for (q of filteredQuotes(); track q.id) {
+              <tr>
+                <!-- ID -->
+                <td class="cell-id">
+                  <span class="quote-id-badge">#{{ q.id }}</span>
+                </td>
+
+                <!-- Fecha -->
+                <td class="cell-date">
+                  <span class="date-main">{{ q.requestDate | date:'dd/MM/yyyy' }}</span>
+                  <span class="date-time">{{ q.requestDate | date:'HH:mm' }} hs</span>
+                </td>
+
+                <!-- Productor / Cliente (FK) -->
+                <td class="cell-customer">
+                  <div class="customer-header">
+                    <strong class="customer-name">{{ q.customerName }}</strong>
+                    <span class="fk-pill" title="Referencia cliente_id en tabla cliente">
+                      Cliente #{{ q.customerId }}
+                    </span>
+                  </div>
+                  <div class="customer-contact">
+                    <span>{{ q.customerEmail }}</span>
+                    @if (q.phone) {
+                      <span class="dot">·</span>
+                      <span>{{ q.phone }}</span>
+                    }
+                  </div>
+                </td>
+
+                <!-- CUIT -->
+                <td class="cell-cuit">
+                  <span class="cuit-code">{{ q.cuit }}</span>
+                </td>
+
+                <!-- Semillas -->
+                <td class="cell-seeds">
+                  @if (q.seeds && q.seeds.length > 0) {
+                    <div class="seed-list">
+                      @for (s of q.seeds; track s.seedId) {
+                        <div class="seed-pill">
+                          <span class="seed-name">{{ s.name || ('Semilla #' + s.seedId) }}</span>
+                          <span class="seed-qty">{{ s.quantity }} ha</span>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-muted">Sin detalle</span>
+                  }
+                </td>
+
+                <!-- Total Hectáreas -->
+                <td class="cell-total">
+                  <span class="total-ha-badge">{{ totalHectares(q) }} ha</span>
+                </td>
+
+                <!-- Observaciones desglosadas -->
+                <td class="cell-notes">
+                  @if (parseNotes(q.notes); as info) {
+                    @if (info.farm || info.locality || info.comments) {
+                      <div class="notes-stack">
+                        @if (info.farm || info.locality) {
+                          <div class="notes-location">
+                            @if (info.farm) {
+                              <strong>{{ info.farm }}</strong>
+                            }
+                            @if (info.farm && info.locality) {
+                              <span> · </span>
+                            }
+                            @if (info.locality) {
+                              <span>{{ info.locality }}</span>
+                            }
+                          </div>
+                        }
+                        @if (info.comments) {
+                          <p class="notes-comment">{{ info.comments }}</p>
+                        }
+                      </div>
+                    } @else {
+                      <span class="text-muted">Sin observaciones</span>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

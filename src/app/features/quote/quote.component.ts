@@ -1,9 +1,28 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { QuoteService } from '../../core/services/quote.service';
 import { ProducerFormData } from '../../shared/models/quote.model';
+
+export type CuitLookupState =
+  | 'idle'
+  | 'checking'
+  | 'existing_active'
+  | 'existing_inactive'
+  | 'new_customer'
+  | 'error';
+
+const EMPTY_FORM: ProducerFormData = {
+  fullName: '',
+  cuit: '',
+  farm: '',
+  locality: '',
+  phone: '',
+  email: '',
+  comments: ''
+};
 
 @Component({
   selector: 'app-quote',
@@ -12,19 +31,15 @@ import { ProducerFormData } from '../../shared/models/quote.model';
   templateUrl: './quote.component.html',
   styleUrls: ['./quote.component.css']
 })
-export class QuoteComponent {
+export class QuoteComponent implements OnDestroy {
   quoteService = inject(QuoteService);
 
-  // Producer form
-  formData: ProducerFormData = {
-    fullName: '',
-    cuit: '',
-    farm: '',
-    locality: '',
-    phone: '',
-    email: '',
-    comments: ''
-  };
+  private cuitLookupSub: Subscription | null = null;
+
+  // Producer form stored as a Signal so computed() updates live on every keystroke
+  formData = signal<ProducerFormData>({ ...EMPTY_FORM });
+
+  cuitState = signal<CuitLookupState>('idle');
 
   // Validation errors per field
   errors = {
@@ -39,11 +54,25 @@ export class QuoteComponent {
   submitSuccess = signal<string | null>(null);
   submitError = signal<string | null>(null);
 
+  readonly isExistingActiveCustomer = computed(
+    () => this.cuitState() === 'existing_active'
+  );
+
+  readonly isInactiveCustomer = computed(
+    () => this.cuitState() === 'existing_inactive'
+  );
+
+  readonly showNewCustomerFields = computed(() => {
+    const state = this.cuitState();
+    return state === 'new_customer' || state === 'error';
+  });
+
   // Real-time generated message
   previewMessage = computed(() => {
     const items = this.quoteService.items();
     const totalHa = this.quoteService.totalHectares();
-    const f = this.formData;
+    const f = this.formData();
+    const state = this.cuitState();
 
     let text = `Hola equipo AgroEco,\n\nSolicito cotización por los siguientes productos:\n\n`;
 
@@ -57,18 +86,76 @@ export class QuoteComponent {
     }
 
     text += `Datos del productor:\n`;
-    text += `Nombre: ${f.fullName || '-'}\n`;
-    text += `CUIT: ${f.cuit || "-"}\n`;
+    text += `CUIT: ${f.cuit || '-'}\n`;
+
+    if (state === 'existing_active') {
+      text += `Condición: Cliente registrado en AgroEco (se usarán los datos de su ficha)\n`;
+    } else {
+      text += `Nombre: ${f.fullName || '-'}\n`;
+      text += `Teléfono: ${f.phone || '-'}\n`;
+      text += `Correo: ${f.email || '-'}\n`;
+    }
+
     text += `Establecimiento: ${f.farm || '-'}\n`;
     text += `Localidad / Zona: ${f.locality || '-'}\n`;
-    text += `Teléfono: ${f.phone || '-'}\n`;
-    text += `Correo: ${f.email || '-'}\n`;
     if (f.comments) {
       text += `Comentarios: ${f.comments}\n`;
     }
 
     return text;
   });
+
+  ngOnDestroy(): void {
+    this.cuitLookupSub?.unsubscribe();
+  }
+
+  updateField<K extends keyof ProducerFormData>(field: K, value: ProducerFormData[K]): void {
+    this.formData.update(current => ({ ...current, [field]: value }));
+    if (field === 'fullName') this.errors.fullName = '';
+    if (field === 'email') this.errors.email = '';
+    if (field === 'phone') this.errors.phone = '';
+  }
+
+  onCuitInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitsOnly = input.value.replace(/\D/g, '').slice(0, 11);
+    if (input.value !== digitsOnly) {
+      input.value = digitsOnly;
+    }
+    this.onCuitChange(digitsOnly);
+  }
+
+  onCuitChange(value: string): void {
+    const cleanCuit = value.replace(/\D/g, '').slice(0, 11);
+    this.formData.update(current => ({ ...current, cuit: cleanCuit }));
+    this.errors.cuit = '';
+
+    this.cuitLookupSub?.unsubscribe();
+
+    if (!/^\d{11}$/.test(cleanCuit)) {
+      this.cuitState.set('idle');
+      return;
+    }
+
+    this.cuitState.set('checking');
+    this.cuitLookupSub = this.quoteService.checkCustomerByCuit(cleanCuit).subscribe({
+      next: status => {
+        if (status.exists && status.active) {
+          this.cuitState.set('existing_active');
+          this.errors.fullName = '';
+          this.errors.email = '';
+          this.errors.phone = '';
+        } else if (status.exists && !status.active) {
+          this.cuitState.set('existing_inactive');
+        } else {
+          this.cuitState.set('new_customer');
+        }
+      },
+      error: () => {
+        this.cuitState.set('error');
+      }
+    });
+  }
 
   updateItem(seedId: number, hectares: number, season: string) {
     this.quoteService.updateItem(seedId, hectares, season);
@@ -85,14 +172,18 @@ export class QuoteComponent {
   }
 
   addSampleSeed() {
-    this.quoteService.addItem({
-      id: 1,
-      name: 'LG 30646',
-      crop: 'Maíz',
-      type: 'Híbrido',
-      description: 'Estabilidad y potencial en todos los ambientes.',
-      availableSeasons: ['2025/26 Temprana', '2025/26 Tardía']
-    }, 50, '2025/26 Temprana');
+    this.quoteService.addItem(
+      {
+        id: 2,
+        name: 'LG 30646',
+        crop: 'Maíz',
+        type: 'HIBRIDA',
+        description: 'Estabilidad y potencial en todos los ambientes.',
+        availableSeasons: ['2025/26 Temprana', '2025/26 Tardía']
+      },
+      50,
+      '2025/26 Temprana'
+    );
   }
 
   validateForm(): boolean {
@@ -104,66 +195,74 @@ export class QuoteComponent {
       products: ''
     };
     let isValid = true;
+    const f = this.formData();
 
     // 1. Products in cart
     if (this.quoteService.items().length === 0) {
-      this.errors.products = 'Tu lista de productos a cotizar está vacía. Añade semillas desde el catálogo.';
+      this.errors.products =
+        'Tu lista de productos a cotizar está vacía. Añade semillas desde el catálogo.';
       isValid = false;
     } else {
-      const hasInvalidQuantity = this.quoteService.items().some(i => !i.hectares || i.hectares <= 0);
+      const hasInvalidQuantity = this.quoteService
+        .items()
+        .some(i => !i.hectares || i.hectares <= 0);
       if (hasInvalidQuantity) {
-        this.errors.products = 'Todas las semillas deben tener al menos 1 hectárea especificada.';
+        this.errors.products =
+          'Todas las semillas deben tener al menos 1 hectárea especificada.';
         isValid = false;
       }
     }
 
-    // 2. Full name
-    const fullName = this.formData.fullName.trim();
-    if (!fullName) {
-      this.errors.fullName = 'El nombre y apellido es obligatorio.';
-      isValid = false;
-    } else if (fullName.length < 3) {
-      this.errors.fullName = 'Debe contener al menos 3 caracteres.';
-      isValid = false;
-    } else if (/^\d+$/.test(fullName)) {
-      this.errors.fullName = 'El nombre no puede consistir únicamente en números.';
-      isValid = false;
-    }
-
-    // 3. Email
-    const email = this.formData.email.trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email) {
-      this.errors.email = 'El correo electrónico es obligatorio.';
-      isValid = false;
-    } else if (!emailRegex.test(email)) {
-      this.errors.email = 'Ingresa un correo electrónico válido (ej: nombre@dominio.com).';
-      isValid = false;
-    }
-
-    // 4. CUIT (required)
-    const cuit = this.formData.cuit.trim();
+    // 2. CUIT (required, 11 numeric digits without hyphens)
+    const cuit = f.cuit.trim();
     if (!cuit) {
       this.errors.cuit = 'El número de CUIT es obligatorio.';
       isValid = false;
-    } else {
-      const cuitDigits = cuit.replace(/[-\s]/g, '');
-      if (!/^\d{11}$/.test(cuitDigits)) {
-        this.errors.cuit = 'El CUIT debe contener exactamente 11 dígitos numéricos (ej: 20-12345678-9).';
-        isValid = false;
-      }
+    } else if (!/^\d{11}$/.test(cuit)) {
+      this.errors.cuit =
+        'El CUIT debe contener únicamente números y exactamente 11 dígitos sin guiones (ej: 20345678901).';
+      isValid = false;
+    } else if (this.cuitState() === 'existing_inactive') {
+      this.errors.cuit =
+        'Este CUIT pertenece a un cliente dado de baja. Comunicate con administración.';
+      isValid = false;
     }
 
-    // 5. Phone (optional, but if provided it must have at least 6 digits)
-    const phone = this.formData.phone.trim();
-    if (phone) {
-      const phoneDigits = phone.replace(/[^\d]/g, '');
-      if (phoneDigits.length < 6) {
-        this.errors.phone = 'El teléfono debe contener al menos 6 dígitos numéricos.';
+    // 3. Contact fields are only required when the CUIT is not an active existing customer
+    if (!this.isExistingActiveCustomer()) {
+      const fullName = f.fullName.trim();
+      if (!fullName) {
+        this.errors.fullName = 'El nombre y apellido es obligatorio para nuevos clientes.';
         isValid = false;
-      } else if (!/^[\d\s\+\-\(\)]+$/.test(phone)) {
-        this.errors.phone = 'El teléfono contiene caracteres no permitidos.';
+      } else if (fullName.length < 3) {
+        this.errors.fullName = 'Debe contener al menos 3 caracteres.';
         isValid = false;
+      } else if (/^\d+$/.test(fullName)) {
+        this.errors.fullName = 'El nombre no puede consistir únicamente en números.';
+        isValid = false;
+      }
+
+      const email = f.email.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email) {
+        this.errors.email = 'El correo electrónico es obligatorio para nuevos clientes.';
+        isValid = false;
+      } else if (!emailRegex.test(email)) {
+        this.errors.email =
+          'Ingresa un correo electrónico válido (ej: nombre@dominio.com).';
+        isValid = false;
+      }
+
+      const phone = f.phone.trim();
+      if (phone) {
+        const phoneDigits = phone.replace(/[^\d]/g, '');
+        if (phoneDigits.length < 6) {
+          this.errors.phone = 'El teléfono debe contener al menos 6 dígitos numéricos.';
+          isValid = false;
+        } else if (!/^[\d\s\+\-\(\)]+$/.test(phone)) {
+          this.errors.phone = 'El teléfono contiene caracteres no permitidos.';
+          isValid = false;
+        }
       }
     }
 
@@ -174,40 +273,51 @@ export class QuoteComponent {
     this.submitSuccess.set(null);
     this.submitError.set(null);
 
+    if (this.cuitState() === 'checking') {
+      this.submitError.set('Aguardá un instante mientras verificamos tu CUIT...');
+      return;
+    }
+
     if (!this.validateForm()) {
       if (this.errors.products) {
         this.submitError.set(this.errors.products);
+      } else if (this.isInactiveCustomer()) {
+        this.submitError.set(this.errors.cuit);
       } else {
-        this.submitError.set('Por favor corrige los datos señalados en el formulario antes de enviar.');
+        this.submitError.set(
+          'Por favor corrige los datos señalados en el formulario antes de enviar.'
+        );
       }
       return;
     }
 
+    const wasExisting = this.isExistingActiveCustomer();
+    const submittedEmail = this.formData().email.trim();
     this.isSubmitting.set(true);
 
-    this.quoteService.submitQuote(this.formData).subscribe({
-      next: () => {
-        const customerEmail = this.formData.email;
+    this.quoteService.submitQuote(this.formData(), wasExisting).subscribe({
+      next: createdQuote => {
         this.isSubmitting.set(false);
-        this.submitSuccess.set(`¡Tu solicitud de cotización fue registrada con éxito! Se ha enviado la notificación por correo electrónico a ${customerEmail} y al equipo comercial.`);
+        const mailNotice = wasExisting
+          ? 'a tu correo registrado como cliente de AgroEco'
+          : `a ${submittedEmail}`;
+
+        this.submitSuccess.set(
+          `¡Tu solicitud de cotización #${createdQuote.id} fue registrada con éxito! Se ha enviado la notificación ${mailNotice} y al equipo comercial.`
+        );
         this.quoteService.clearCart();
-        this.formData = {
-          fullName: '',
-          cuit: '',
-          farm: '',
-          locality: '',
-          phone: '',
-          email: '',
-          comments: ''
-        };
+        this.formData.set({ ...EMPTY_FORM });
+        this.cuitState.set('idle');
       },
-      error: (err) => {
+      error: err => {
         this.isSubmitting.set(false);
         const backendError = err?.error?.error || err?.error?.message;
         if (backendError) {
           this.submitError.set(backendError);
         } else {
-          this.submitError.set('No se pudo conectar con el servidor (http://localhost:3000). Asegúrate de que la API esté en ejecución.');
+          this.submitError.set(
+            'No se pudo conectar con el servidor (http://localhost:3000). Asegúrate de que la API esté en ejecución.'
+          );
         }
       }
     });

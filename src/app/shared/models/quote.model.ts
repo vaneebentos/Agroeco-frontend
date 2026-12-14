@@ -16,12 +16,19 @@ export interface QuoteSeed {
   season?: string;
 }
 
+/** Public CUIT lookup response (`GET /customers/cuit/:cuit`). */
+export interface CuitStatusResponse {
+  exists: boolean;
+  active: boolean;
+  message?: string;
+}
+
 /** Body of `POST /quotes`. */
 export interface QuotePayload {
-  customerName: string;
-  cuit?: string;
-  customerEmail: string;
-  phone: string;
+  cuit: string;
+  customerName?: string;
+  customerEmail?: string;
+  phone?: string;
   notes: string;
   seeds: QuoteSeed[];
 }
@@ -29,8 +36,9 @@ export interface QuotePayload {
 /** Quote returned by the backend. */
 export interface Quote {
   id: number;
+  customerId: number;
   customerName: string;
-  cuit?: string | null;
+  cuit: string;
   customerEmail: string;
   phone: string | null;
   requestDate: string;
