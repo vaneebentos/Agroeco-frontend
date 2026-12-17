@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { QuoteService } from '../core/services/quote.service';
 import { Quote } from '../shared/models/quote.model';
+import { formatCuit, unformatCuit } from '../shared/utils/cuit.util';
 
 export interface ParsedNotes {
   farm: string | null;
@@ -36,21 +37,28 @@ export class QuoteListComponent implements OnInit {
     return ids.size;
   });
 
+  readonly formatCuit = formatCuit;
+
   readonly filteredQuotes = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) return this.quotes();
+    const termDigits = unformatCuit(term);
 
     return this.quotes().filter(q => {
       const seedsText = (q.seeds || [])
         .map(s => `${s.name || ''} ${s.seedId}`)
         .join(' ')
         .toLowerCase();
+      const rawCuit = (q.cuit || '').toLowerCase();
+      const formattedCuit = formatCuit(q.cuit).toLowerCase();
 
       return (
         String(q.id).includes(term) ||
         String(q.customerId).includes(term) ||
         (q.customerName || '').toLowerCase().includes(term) ||
-        (q.cuit || '').toLowerCase().includes(term) ||
+        rawCuit.includes(term) ||
+        formattedCuit.includes(term) ||
+        (termDigits.length > 0 && unformatCuit(q.cuit).includes(termDigits)) ||
         (q.customerEmail || '').toLowerCase().includes(term) ||
         (q.notes || '').toLowerCase().includes(term) ||
         seedsText.includes(term)

@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { QuoteService } from '../../core/services/quote.service';
 import { ProducerFormData } from '../../shared/models/quote.model';
+import { formatCuit, unformatCuit } from '../../shared/utils/cuit.util';
 
 export type CuitLookupState =
   | 'idle'
@@ -118,16 +119,50 @@ export class QuoteComponent implements OnDestroy {
 
   onCuitInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const digitsOnly = input.value.replace(/\D/g, '').slice(0, 11);
-    if (input.value !== digitsOnly) {
-      input.value = digitsOnly;
+    const selectionStart = input.selectionStart ?? input.value.length;
+    const digitsBeforeCursor = input.value
+      .slice(0, selectionStart)
+      .replace(/\D/g, '').length;
+
+    const formatted = formatCuit(input.value);
+    if (input.value !== formatted) {
+      input.value = formatted;
     }
-    this.onCuitChange(digitsOnly);
+
+    const newCursorPosition = this.getCursorPositionForDigits(
+      formatted,
+      digitsBeforeCursor
+    );
+    input.setSelectionRange(newCursorPosition, newCursorPosition);
+
+    this.onCuitChange(formatted);
+  }
+
+  private getCursorPositionForDigits(
+    formatted: string,
+    digitCount: number
+  ): number {
+    if (digitCount <= 0) {
+      return 0;
+    }
+
+    let seenDigits = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seenDigits++;
+        if (seenDigits === digitCount) {
+          return i + 1;
+        }
+      }
+    }
+
+    return formatted.length;
   }
 
   onCuitChange(value: string): void {
-    const cleanCuit = value.replace(/\D/g, '').slice(0, 11);
-    this.formData.update(current => ({ ...current, cuit: cleanCuit }));
+    const formattedCuit = formatCuit(value);
+    const cleanCuit = unformatCuit(value);
+    this.formData.update(current => ({ ...current, cuit: formattedCuit }));
     this.errors.cuit = '';
 
     this.cuitLookupSub?.unsubscribe();
@@ -213,14 +248,13 @@ export class QuoteComponent implements OnDestroy {
       }
     }
 
-    // 2. CUIT (required, 11 numeric digits without hyphens)
-    const cuit = f.cuit.trim();
-    if (!cuit) {
+    // 2. CUIT (required, 11 digits formatted as XX-XXXXXXXX-X)
+    const cuitDigits = unformatCuit(f.cuit);
+    if (!cuitDigits) {
       this.errors.cuit = 'El número de CUIT es obligatorio.';
       isValid = false;
-    } else if (!/^\d{11}$/.test(cuit)) {
-      this.errors.cuit =
-        'El CUIT debe contener únicamente números y exactamente 11 dígitos sin guiones (ej: 20345678901).';
+    } else if (!/^\d{11}$/.test(cuitDigits)) {
+      this.errors.cuit = 'El CUIT debe tener 11 dígitos (ej: 27-12345678-1).';
       isValid = false;
     } else if (this.cuitState() === 'existing_inactive') {
       this.errors.cuit =

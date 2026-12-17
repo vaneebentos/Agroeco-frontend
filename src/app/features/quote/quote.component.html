@@ -84,17 +84,16 @@
         <h2 class="section-title">Datos del productor</h2>
 
         <div class="producer-form-card">
-          <!-- Step 1: CUIT lookup (11 digits direct, no hyphens) -->
+          <!-- Step 1: CUIT lookup (auto-formatted visually with shared cuit.util) -->
           <div class="form-row">
-            <label>CUIT (sin guiones) *</label>
+            <label>CUIT *</label>
             <input
               type="text"
               inputmode="numeric"
-              pattern="[0-9]*"
               [value]="formData().cuit"
               (input)="onCuitInput($event)"
               [class.input-error]="errors.cuit || isInactiveCustomer()"
-              placeholder="Ej: 20345678901 (11 dígitos sin guiones)"
+              placeholder="Ej: 27-12345678-1"
             />
             <span class="field-error-msg" *ngIf="errors.cuit">{{ errors.cuit }}</span>
 
