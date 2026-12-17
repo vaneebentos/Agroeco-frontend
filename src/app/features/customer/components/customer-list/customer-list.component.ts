@@ -13,6 +13,7 @@ import {
 } from '../../../../shared/components/table/table.component';
 
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { formatCuit } from '../../../../shared/utils/cuit.util';
 
 @Component({
   selector: 'app-customer-list',
@@ -46,7 +47,7 @@ export class CustomerListComponent implements OnInit {
     { field: 'name', title: 'Nombre' },
     { field: 'email', title: 'Email' },
     { field: 'phone', title: 'Teléfono' },
-    { field: 'cuit', title: 'CUIT' }
+    { field: 'cuit', title: 'CUIT', formatter: formatCuit }
   ];
 
   constructor(private customerService: CustomerService) { }

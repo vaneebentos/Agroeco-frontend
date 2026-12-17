@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 export interface TableColumn {
   field: string;
   title: string;
+  formatter?: (value: any, row?: any) => string;
 }
 
 @Component({
@@ -20,5 +21,16 @@ export class TableComponent {
 
   @Output() edit = new EventEmitter<any>();
   @Output() remove = new EventEmitter<any>();
+
+  getCellValue(row: any, column: TableColumn): string {
+    const value = row[column.field];
+    const formatted = column.formatter ? column.formatter(value, row) : value;
+
+    if (formatted === null || formatted === undefined || formatted === '') {
+      return '-';
+    }
+
+    return String(formatted);
+  }
 
 }
