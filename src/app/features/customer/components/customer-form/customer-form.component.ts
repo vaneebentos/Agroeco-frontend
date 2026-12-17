@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { Customer, CustomerFormData } from '../../models/customer.model';
+import { formatCuit, unformatCuit } from '../../../../shared/utils/cuit.util';
 
 import {
   FormControl,
@@ -68,7 +69,7 @@ export class CustomerFormComponent implements OnChanges {
       nonNullable: true,
       validators: [
         Validators.required,
-        Validators.pattern(/^\d{11}$/)
+        Validators.pattern(/^\d{2}-\d{8}-\d$/)
       ]
     })
   });
@@ -81,12 +82,56 @@ export class CustomerFormComponent implements OnChanges {
           name: this.customer.name ?? '',
           email: this.customer.email ?? '',
           phone: this.customer.phone ?? '',
-          cuit: this.customer.cuit ?? ''
+          cuit: formatCuit(this.customer.cuit)
         });
       } else {
         this.resetForm();
       }
     }
+  }
+
+
+  onCuitInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const selectionStart = input.selectionStart ?? input.value.length;
+    const digitsBeforeCursor = input.value
+      .slice(0, selectionStart)
+      .replace(/\D/g, '').length;
+
+    const formatted = formatCuit(input.value);
+    this.form.controls.cuit.setValue(formatted);
+
+    if (input.value !== formatted) {
+      input.value = formatted;
+    }
+
+    const newCursorPosition = this.getCursorPositionForDigits(
+      formatted,
+      digitsBeforeCursor
+    );
+    input.setSelectionRange(newCursorPosition, newCursorPosition);
+  }
+
+
+  private getCursorPositionForDigits(
+    formatted: string,
+    digitCount: number
+  ): number {
+    if (digitCount <= 0) {
+      return 0;
+    }
+
+    let seenDigits = 0;
+    for (let i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i])) {
+        seenDigits++;
+        if (seenDigits === digitCount) {
+          return i + 1;
+        }
+      }
+    }
+
+    return formatted.length;
   }
 
 
@@ -96,7 +141,11 @@ export class CustomerFormComponent implements OnChanges {
       return;
     }
 
-    this.save.emit(this.form.getRawValue());
+    const rawValue = this.form.getRawValue();
+    this.save.emit({
+      ...rawValue,
+      cuit: unformatCuit(rawValue.cuit)
+    });
   }
 
 
@@ -148,7 +197,7 @@ export class CustomerFormComponent implements OnChanges {
       }
 
       if (field === 'cuit') {
-        return 'El CUIT debe contener únicamente números y exactamente 11 dígitos.';
+        return 'El CUIT debe tener 11 dígitos (ej: 27-12345678-1).';
       }
     }
 

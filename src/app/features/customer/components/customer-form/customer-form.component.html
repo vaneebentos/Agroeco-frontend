@@ -32,7 +32,14 @@
 
     <div>
         <label for="cuit">CUIT</label>
-        <input id="cuit" type="text" formControlName="cuit" placeholder="Ingrese el CUIT" />
+        <input
+            id="cuit"
+            type="text"
+            inputmode="numeric"
+            formControlName="cuit"
+            placeholder="Ej: 27-12345678-1"
+            (input)="onCuitInput($event)"
+        />
 
         @if (getError('cuit'); as error) {
         <small>{{ error }}</small>
