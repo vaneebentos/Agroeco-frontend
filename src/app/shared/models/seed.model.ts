@@ -37,6 +37,7 @@ export interface Seed {
   yieldUnit?: string;
   active?: boolean;
   deleted?: boolean;
+  updatedAt?: string | null;
 }
 
 export interface FilterState {

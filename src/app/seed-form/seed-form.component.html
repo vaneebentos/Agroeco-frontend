@@ -79,9 +79,11 @@
 
             <mat-form-field appearance="outline">
               <mat-label>Stock Disponible (bolsas)</mat-label>
-              <input matInput type="number" formControlName="stock" />
-              @if (form.controls.stock.invalid) {
-                <mat-error>El stock no puede ser negativo</mat-error>
+              <input matInput type="number" min="3000" max="100000" step="1" formControlName="stock" />
+              @if (form.controls.stock.hasError('required') || form.controls.stock.hasError('min')) {
+                <mat-error>El stock mínimo es de 3.000 bolsas</mat-error>
+              } @else if (form.controls.stock.hasError('max')) {
+                <mat-error>El stock máximo es de 100.000 bolsas</mat-error>
               }
             </mat-form-field>
 

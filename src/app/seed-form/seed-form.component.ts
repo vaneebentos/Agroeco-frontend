@@ -107,7 +107,7 @@ export class SeedFormComponent implements OnInit {
     grainColor: ['Semidentado amarillo'],
     plantHeight: ['2,11'],
     rowCount: ['18'],
-    stock: [50, [Validators.required, Validators.min(0)]],
+    stock: [3000, [Validators.required, Validators.min(3000), Validators.max(100000)]],
     estimatedYield: [12.5, [Validators.required, Validators.min(0)]],
     description: ['Estabilidad y potencial en todos los ambientes.'],
     characteristics: [''],

@@ -111,7 +111,9 @@ export class SeedListComponent implements OnInit {
   ngOnInit(): void {
     const currentUrl = this.router.url;
     this.isAdminMode.set(currentUrl.includes('admin'));
-    this.isCatalogTableView.set(currentUrl.includes('admin/panel/catalogo'));
+    this.isCatalogTableView.set(
+      currentUrl.includes('admin/panel') && !currentUrl.includes('/fichas')
+    );
 
     this.route.paramMap.subscribe(params => {
       const cropRoute = params.get('crop')?.toLowerCase().trim() || '';
@@ -153,7 +155,7 @@ export class SeedListComponent implements OnInit {
 
   backToAdminSheets(): void {
     this.isCatalogTableView.set(false);
-    this.router.navigate(['/admin/panel']);
+    this.router.navigate(['/admin/panel/fichas']);
     this.loadSeeds();
   }
 

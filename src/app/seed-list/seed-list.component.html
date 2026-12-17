@@ -77,6 +77,7 @@
             <th>Tipo / Ciclo</th>
             <th>Stock</th>
             <th>Estado</th>
+            <th>Última modificación</th>
             <th>Acciones</th>
           </tr>
         </thead>
@@ -93,6 +94,7 @@
                 {{ item.deleted ? 'Eliminada' : 'Activa' }}
               </span>
             </td>
+            <td>{{ item.updatedAt ? (item.updatedAt | date:'dd/MM/yyyy HH:mm') : 'Sin modificaciones' }}</td>
             <td class="table-actions-cell">
               <a
                 [routerLink]="['/admin/panel', item.id, 'edit']"
